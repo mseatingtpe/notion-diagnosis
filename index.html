@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>需求分診｜先把問題講清楚</title>
+<style>
+  :root {
+    --bg: #fbfaf8;        /* 近白 */
+    --bg-2: #f1f1ec;
+    --card: #ffffff;
+    --ink: #21252a;       /* 近黑 */
+    --ink-soft: #59626e;
+    --ink-faint: #8b95a1;
+    --accent: #2f6f5e;    /* 墨綠 */
+    --accent-dark: #245546;
+    --accent-soft: #e4efeb;
+    --line: #e3e3dd;
+    --radius: 0;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: linear-gradient(170deg, var(--bg) 0%, var(--bg-2) 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC",
+                 "Noto Sans TC", "Microsoft JhengHei", "Helvetica Neue", sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .wrap {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 0 20px calc(48px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- progress ---------- */
+  .progress-shell {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 14px 20px 12px;
+    background: rgba(251, 250, 248, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .progress-shell[hidden] { display: none; }
+  .progress-inner { max-width: 620px; margin: 0 auto; }
+  .progress-track {
+    height: 5px;
+    background: var(--line);
+    border-radius: 0;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 0;
+    transition: width .6s cubic-bezier(.22, 1, .36, 1);
+  }
+  .progress-label {
+    margin-top: 7px;
+    font-size: 13px;
+    color: var(--ink-faint);
+    letter-spacing: .02em;
+  }
+
+  /* ---------- screens：逐項 stagger 進場 ---------- */
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .screen.active > :not(.hero),
+  .screen.active .hero > * {
+    animation: fadeUp .6s cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  /* ---------- intro ---------- */
+  .hero { padding: 56px 0 8px; }
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin: 0 0 14px;
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 1.35;
+    margin: 0 0 20px;
+    letter-spacing: -.01em;
+  }
+  .lede { color: var(--ink-soft); margin: 0 0 18px; }
+  .lede strong { color: var(--ink); }
+
+  .note {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin: 26px 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .note b { color: var(--ink); }
+  .note-title {
+    display: block;
+    font-size: 13px;
+    letter-spacing: .06em;
+    color: var(--ink-faint);
+    margin-bottom: 6px;
+  }
+
+  .resume {
+    background: var(--accent-soft);
+    border: 1px solid #f3cbd9;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin: 26px 0;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .resume[hidden] { display: none; }
+  .resume-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+  /* ---------- section head ---------- */
+  .sec-head { padding: 32px 0 4px; }
+  .sec-num {
+    font-size: 13px;
+    letter-spacing: .16em;
+    color: var(--accent);
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+  h2 { font-size: 24px; margin: 0 0 8px; letter-spacing: -.01em; }
+  .sec-sub { color: var(--ink-soft); font-size: 15px; margin: 0; }
+
+  /* ---------- questions ---------- */
+  .q {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin: 18px 0;
+    transition: border-color .3s, box-shadow .35s, transform .35s cubic-bezier(.22, 1, .36, 1);
+  }
+  .q:focus-within {
+    border-color: #a9cbc0;
+    box-shadow: 0 8px 28px rgba(33, 37, 42, .08);
+    transform: translateY(-2px);
+  }
+  .q-label {
+    display: block;
+    font-weight: 600;
+    line-height: 1.55;
+    margin-bottom: 4px;
+  }
+  .q-label .req { color: var(--accent); font-weight: 400; }
+  .q-hint {
+    display: block;
+    font-size: 14px;
+    color: var(--ink-faint);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .q-hint:empty { display: none; margin: 0; }
+
+  input[type="text"], textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 16px; /* >=16px stops iOS auto-zoom on focus */
+    color: var(--ink);
+    background: #ffffff;
+    border: 1.5px solid var(--line);
+    border-radius: 0;
+    padding: 12px 14px;
+    resize: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input[type="text"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  textarea { min-height: 92px; overflow: hidden; line-height: 1.65; }
+  .rank { display: grid; gap: 8px; }
+  .rank-opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: inherit;
+    font-size: 16px;
+    text-align: left;
+    color: var(--ink);
+    background: #ffffff;
+    border: 1.5px solid var(--line);
+    border-radius: 0;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .rank-opt::before {
+    content: attr(data-rank);
+    flex: none;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    border: 1.5px solid var(--line);
+    transition: background .2s, border-color .2s, color .2s;
+  }
+  .swipe-stage { position: relative; height: 152px; margin-bottom: 12px; }
+  .swipe-card {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; text-align: center; line-height: 1.5;
+    font-size: 17px; font-weight: 600;
+    background: #ffffff;
+    border: 1.5px solid var(--line);
+    box-shadow: 0 2px 12px rgba(33, 37, 42, .06);
+    user-select: none; -webkit-user-select: none;
+    touch-action: none;
+    cursor: grab;
+    will-change: transform;
+  }
+  .swipe-card.back { transform: scale(.94) translateY(10px); box-shadow: none; }
+  .swipe-card.top { z-index: 2; }
+  .swipe-count {
+    text-align: center; font-size: 13px;
+    color: var(--ink-faint); margin-bottom: 10px;
+  }
+  .swipe-btns { display: flex; gap: 10px; }
+  .swipe-btns .btn { flex: 1; }
+  .swipe-summary { margin: 0 0 12px; font-size: 15px; }
+  .rank-opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+  .rank-opt.picked::before {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .opts { display: grid; gap: 8px; }
+  .opt {
+    font: inherit;
+    font-size: 16px;
+    text-align: left;
+    line-height: 1.55;
+    color: var(--ink);
+    background: #ffffff;
+    border: 1.5px solid var(--line);
+    border-radius: 0;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .opt.picked {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  .q.invalid input { border-color: var(--accent); }
+  .q-error {
+    display: none;
+    color: var(--accent);
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .q.invalid .q-error { display: block; }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 14px 24px;
+    min-height: 50px;
+    border-radius: 0;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .2s, border-color .2s, box-shadow .3s,
+                transform .2s cubic-bezier(.22, 1, .36, 1);
+  }
+  .btn:active { transform: translateY(0) scale(.97); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 1px 3px rgba(33, 37, 42, .1);
+  }
+  .btn-primary:hover {
+    background: var(--accent-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(205, 93, 128, .32);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-soft);
+    border-color: var(--line);
+  }
+  .btn-ghost:hover { border-color: var(--ink-faint); color: var(--ink); }
+  .btn-block { width: 100%; }
+
+  .nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .nav .btn-primary { flex: 1; }
+
+  /* ---------- done ---------- */
+  .done-head { padding: 48px 0 4px; text-align: center; }
+  .screen.active .done-mark {
+    animation: pop .55s cubic-bezier(.3, 1.4, .5, 1) both;
+    animation-delay: .25s;
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(.4); }
+    to   { opacity: 1; transform: none; }
+  }
+  .done-mark {
+    width: 54px; height: 54px;
+    margin: 0 auto 18px;
+    border-radius: 0;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 26px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps { counter-reset: s; margin: 0 0 8px; padding: 0; list-style: none; }
+  .steps li {
+    counter-increment: s;
+    position: relative;
+    padding-left: 34px;
+    margin-bottom: 12px;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+  .steps li::before {
+    content: counter(s);
+    position: absolute; left: 0; top: 1px;
+    width: 22px; height: 22px;
+    border-radius: 0;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps li b { color: var(--ink); }
+
+  .out-actions { display: grid; gap: 10px; margin: 22px 0 10px; }
+  .out-caption {
+    font-size: 14px;
+    color: var(--ink-faint);
+    line-height: 1.6;
+    margin: 0 0 26px;
+  }
+  #preview {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    max-height: 340px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--ink-soft);
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  }
+  .preview-label {
+    font-size: 13px;
+    letter-spacing: .06em;
+    color: var(--ink-faint);
+    margin: 0 0 8px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(28px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 20px);
+    background: var(--ink);
+    color: #fff;
+    font-size: 15px;
+    padding: 12px 22px;
+    border-radius: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .4s cubic-bezier(.22, 1, .36, 1),
+                transform .4s cubic-bezier(.22, 1, .36, 1);
+    z-index: 50;
+    max-width: calc(100% - 40px);
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-faint);
+    text-align: center;
+  }
+  footer button {
+    background: none; border: none; padding: 0;
+    font: inherit; color: var(--ink-faint);
+    text-decoration: underline; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-shell" id="progressShell" hidden>
+  <div class="progress-inner">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel"></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== intro ===== -->
+  <section class="screen active" id="screen-intro">
+    <div class="hero">
+      <p class="eyebrow">需求分診</p>
+      <!-- 要加朋友名字就改下面這行 -->
+      <h1 id="introTitle">先把問題講清楚，再決定那 9 萬要不要花</h1>
+      <p class="lede">
+        你說公司想把 Notion 跟專案管理弄好，有人報你 9 萬。
+      </p>
+      <p class="lede">
+        「Notion 很亂」這五個字我沒辦法給建議。所以做了這份問卷。
+        你填完，我大概就知道你們卡在哪、那筆錢花下去會不會有用。
+      </p>
+      <p class="lede">
+        先講我的偏見：<strong>這種問題八成不是工具問題，是工作方法問題</strong>。
+        工作方法外包不了。外包的人做完就走，方法沒長在你們身上，三個月後又會變回現在這樣。
+        我可能猜錯，填完就知道。
+      </p>
+      <p class="lede">
+        34 題，大概 20 分鐘。除了前兩題都能跳過，但跳越多我講得越模糊。
+      </p>
+    </div>
+
+    <div class="resume" id="resumeBox" hidden>
+      <b>你上次填到一半。</b><br>
+      要從上次停下來的地方繼續嗎？
+      <div class="resume-actions">
+        <button class="btn btn-primary" id="btnResume" type="button">繼續填</button>
+        <button class="btn btn-ghost" id="btnRestart" type="button">重新開始</button>
+      </div>
+    </div>
+
+    <div class="note">
+      <span class="note-title">關於隱私</span>
+      這一頁<b>不會把你的答案送到任何伺服器</b>，沒有後台、沒有資料庫、沒有追蹤。
+      答案只存在你自己的手機瀏覽器裡（所以填一半關掉也還在）。
+      <b>只有在你按下最後的「複製」或「寄出」，資料才會離開你的手機。</b>
+      填完覺得後悔，按最下面的「清除」就什麼都不剩了。
+    </div>
+
+    <button class="btn btn-primary btn-block" id="btnStart" type="button">開始填 →</button>
+  </section>
+
+  <!-- ===== question sections (rendered by JS) ===== -->
+  <div id="sections"></div>
+
+  <!-- ===== done ===== -->
+  <section class="screen" id="screen-done">
+    <div class="done-head">
+      <div class="done-mark">✓</div>
+      <h2>填完了</h2>
+      <p class="sec-sub">最後一步：把下面這份東西傳給我。</p>
+    </div>
+
+    <div class="out-actions">
+      <button class="btn btn-primary btn-block" id="btnCopy" type="button">📋 一鍵複製全部</button>
+      <button class="btn btn-ghost btn-block" id="btnDownload" type="button">⬇️ 下載成 .txt 檔</button>
+      <a class="btn btn-ghost btn-block" id="btnMail" href="#">✉️ 用 Email 寄給我</a>
+    </div>
+    <p class="out-caption">
+      最推薦<b>「複製」</b>，貼到 LINE / Telegram 傳給我就好。<br>
+      如果複製沒反應（有些手機瀏覽器會擋），就用<b>下載</b>，最保險。<br>
+      用 Email 寄的話，內容太長時有些信箱 App 會把後面截掉——寄出前記得往下滑，確認最後一題還在。
+    </p>
+
+    <div class="note">
+      <span class="note-title">還有一件事</span>
+      那個 9 萬的提案如果有書面文件，一起傳給我，截圖也行。<br>
+      有 Notion 現況的截圖更好，兩三張就夠。
+    </div>
+
+    <p class="preview-label">以下是你要傳給我的內容</p>
+    <div id="preview"></div>
+
+    <div class="nav">
+      <button class="btn btn-ghost" id="btnBackEdit" type="button">← 回去改</button>
+    </div>
+
+    <footer>
+      填完不想留紀錄？<button type="button" id="btnClear">清除這台裝置上的所有答案</button>
+    </footer>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   設定：要改收件人改這兩行就好
+   ========================================================================= */
+const RECIPIENT_EMAIL = 'ms.eatingtpe@gmail.com';
+const RECIPIENT_NAME  = 'Sunny';
+
+const STORAGE_KEY = 'notion-diagnosis-draft-v1';
+
+/* =========================================================================
+   題目：改題目只要動這個陣列，不用碰下面任何邏輯
+   type: 'text' | 'textarea'
+   ========================================================================= */
+const SECTIONS = [
+  {
+    title: '你們現在的狀況',
+    subtitle: '先講事實，不用先分析。',
+    questions: [
+      { id: 'name', type: 'text', required: true,
+        label: '你叫什麼？',
+        hint: '我存檔用，名字或暱稱都行。' },
+      { id: 'problem', type: 'textarea', required: true,
+        label: '一句話講，你想解決什麼問題？',
+        hint: '「Notion 很亂」不算。要講亂造成了什麼後果。' },
+      { id: 'company', type: 'textarea',
+        label: '公司在做什麼？團隊幾個人？',
+        hint: '一兩句就好。有分組的話也講一下怎麼分。' },
+      { id: 'role', type: 'text',
+        label: '你在裡面是什麼角色？這件事你能不能自己決定？' },
+      { id: 'now_how', type: 'textarea',
+        label: '現在一個案子從開始到結束，實際上是怎麼跑的？',
+        hint: '經過哪些人、用哪些工具、在哪裡對進度。流水帳就好。' },
+      { id: 'example', type: 'textarea',
+        label: '講一個最近真的出事的例子。',
+        hint: '什麼時候、誰、發生什麼、最後怎麼收。這題最有用，多寫幾句。' },
+      { id: 'freq', type: 'text',
+        label: '這種事多久發生一次？一次大概吃掉多少時間？' }
+    ]
+  },
+  {
+    title: '症狀對一下',
+    subtitle: '有中的往右滑，沒有的往左。用按的也行。',
+    questions: [
+      { id: 'symptoms', type: 'swipe',
+        yesLabel: '有中', noLabel: '沒有',
+        label: '這些狀況，你們有沒有中？',
+        options: [
+          '沒人講得出某個案子現在到哪一步',
+          '同一個資訊要在兩三個地方各更新一次',
+          '進度要開會才知道',
+          '建好的 Notion 頁面沒人更新',
+          '找不到最新版的檔案',
+          '每個人的填法格式都不一樣',
+          '重要決定講在 Line 或會議裡，沒留下來',
+          '新人進來要靠人帶才看得懂',
+          '老闆一問進度就要花半天整理',
+          '資料庫欄位越加越多，沒人敢刪',
+          '同一件事被兩個人重複做',
+          '截止日到了才發現來不及',
+          '有人根本不用 Notion，用自己的 Excel',
+          '沒有人負責維護這套東西'
+        ] },
+      { id: 'worst_three', type: 'rank',
+        options: ['進度看不到', '資訊重複輸入', '決定沒留紀錄',
+                  '沒人維護', '格式各做各的', '新人上手慢'],
+        label: '這幾件事，照最痛的排下去。',
+        hint: '點第一個就是第 1 名，點錯再點一次取消。排前三就夠。' },
+      { id: 'cost', type: 'textarea',
+        label: '這些痛換算成時間或錢，大概多少？',
+        hint: '「每週多開一次會」「每個月有一次要重做」這種講法就好，抓大概。' },
+      { id: 'nothing', type: 'textarea',
+        label: '如果什麼都不做，半年後最糟會怎樣？' }
+    ]
+  },
+  {
+    title: '你們手上已經有什麼',
+    subtitle: '先看現有的，再談要買什麼。',
+    questions: [
+      { id: 'tools', type: 'multi',
+        options: ['Notion', 'Google 試算表／文件', 'Excel', 'Line', 'Slack',
+                  'Trello／Asana／ClickUp', 'Jira', 'Email', '紙本或白板', '其他'],
+        label: '現在公司在用哪些工具？可以複選。' },
+      { id: 'notion_now', type: 'textarea',
+        label: 'Notion 現在長什麼樣？',
+        hint: '大概幾個資料庫、誰建的、那個人還在不在、多久沒整理了。' },
+      { id: 'adoption', type: 'choice',
+        options: ['幾乎全員在用', '一半左右', '只有少數幾個人',
+                  '建好之後就沒人用了'],
+        label: '團隊實際上有多少人真的在用 Notion？' },
+      { id: 'failed_before', type: 'textarea',
+        label: '以前有沒有導入過什麼工具或流程，後來沒撐下去？',
+        hint: '這題很重要。是什麼、為什麼死掉、當時大家怎麼說。' },
+      { id: 'who_maintains', type: 'choice',
+        options: ['有，有明確的人負責', '有人順便做，沒掛名', '沒有'],
+        label: '現在有人負責維護這套東西嗎？' }
+    ]
+  },
+  {
+    title: '你要它做到什麼程度',
+    subtitle: '這段決定要不要寫程式。',
+    questions: [
+      { id: 'done_looks_like', type: 'textarea',
+        label: '這件事「做好了」長什麼樣？',
+        hint: '講一個你會拿來驗收的畫面。例如「每週一早上打開一頁就看得到全部案子的狀態」。' },
+      { id: 'auto_level', type: 'choice',
+        options: ['不用自動，人做就好，只要大家有規矩',
+                  '它做完告訴我結果，我自己判斷怎麼處理',
+                  '它幫我判斷、給建議，我確認就好',
+                  '簡單的它自己處理，複雜的才問我'],
+        label: '你希望它自動到什麼程度？' },
+      { id: 'rules', type: 'choice',
+        options: ['每次都一樣，可以寫成規則',
+                  '大部分一樣，有少數例外',
+                  '每次都要看情況，很難寫死'],
+        label: '這件事的判斷邏輯，每次都一樣嗎？' },
+      { id: 'users', type: 'text',
+        label: '誰會天天用它？幾個人？' },
+      { id: 'users_level', type: 'choice',
+        options: ['會自己摸新工具', '教一次就會用', '要一直提醒才會用',
+                  '會直接跳過，用自己原本的方法'],
+        label: '那些人平常用工具的程度？' },
+      { id: 'must_not', type: 'textarea',
+        label: '有什麼流程是絕對不能動的？',
+        hint: '會計、合約、對客戶的東西，動了會出事的都寫出來。' }
+    ]
+  },
+  {
+    title: '錢、人、時間',
+    subtitle: '現實條件。',
+    questions: [
+      { id: 'the_quote', type: 'textarea',
+        label: '那個報 9 萬的提案，具體要做什麼？',
+        hint: '對方怎麼講的、做多久、做完交什麼給你。有文件就照抄過來。' },
+      { id: 'after', type: 'choice',
+        options: ['公司內部有人能接', '對方會繼續收費維護', '還沒想過'],
+        label: '外包做完之後，誰接手維護？' },
+      { id: 'data', type: 'choice',
+        options: ['不存資料，只是看板和文件',
+                  '存團隊自己的專案資料',
+                  '存客戶資料、合約、財務這種不能外流的'],
+        label: '這套東西要存什麼資料？' },
+      { id: 'integrate', type: 'choice',
+        options: ['不用串', '要接現成的（Google、Slack、發票系統之類）',
+                  '要讓外部系統來接我們的資料'],
+        label: '需要跟其他系統串嗎？' },
+      { id: 'budget', type: 'text',
+        label: '這件事你們最多能花多少？',
+        hint: '錢跟時間都講。' },
+      { id: 'deadline', type: 'text',
+        label: '什麼時候要決定？什麼時候要用上？' },
+      { id: 'decider', type: 'text',
+        label: '最後拍板的是誰？他在意什麼？' }
+    ]
+  },
+  {
+    title: '收尾',
+    subtitle: '最後幾題。',
+    questions: [
+      { id: 'three_months', type: 'textarea',
+        label: '三個月後，你希望聽到同事說什麼？' },
+      { id: 'tried_ai', type: 'textarea',
+        label: '你自己有沒有試過用 AI 處理這件事？',
+        hint: '試過什麼、結果怎樣。沒試過就寫沒有。' },
+      { id: 'taboo', type: 'textarea',
+        label: '有什麼是不能給我看、不能拿出去講的？',
+        hint: '客戶名、財務數字、NDA。沒有就寫沒有。' },
+      { id: 'anything', type: 'textarea',
+        label: '還有什麼你覺得我該知道的？' },
+      { id: 'contact', type: 'text',
+        label: '我看完之後怎麼找你最快？' }
+    ]
+  }
+];
+
+/* =========================================================================
+   狀態
+   ========================================================================= */
+const ALL_QUESTIONS = SECTIONS.flatMap(s => s.questions);
+const TOTAL_STEPS = SECTIONS.length;
+
+let answers = {};
+let step = -1; // -1 = intro, 0..TOTAL_STEPS-1 = sections, TOTAL_STEPS = done
+
+const $ = id => document.getElementById(id);
+const sectionsRoot = $('sections');
+
+/* =========================================================================
+   建立畫面
+   ========================================================================= */
+function buildSections() {
+  SECTIONS.forEach((sec, si) => {
+    const el = document.createElement('section');
+    el.className = 'screen';
+    el.id = 'screen-' + si;
+
+    const head = document.createElement('div');
+    head.className = 'sec-head';
+    head.innerHTML =
+      '<p class="sec-num">第 ' + (si + 1) + ' 段 ／ 共 ' + TOTAL_STEPS + ' 段</p>' +
+      '<h2></h2><p class="sec-sub"></p>';
+    head.querySelector('h2').textContent = sec.title;
+    head.querySelector('.sec-sub').textContent = sec.subtitle;
+    el.appendChild(head);
+
+    sec.questions.forEach(q => {
+      const box = document.createElement('div');
+      box.className = 'q';
+      box.dataset.qid = q.id;
+
+      const label = document.createElement('label');
+      label.className = 'q-label';
+      label.setAttribute('for', 'f-' + q.id);
+      label.textContent = q.label;
+      if (q.required) {
+        const r = document.createElement('span');
+        r.className = 'req';
+        r.textContent = ' ＊必填';
+        label.appendChild(r);
+      }
+      box.appendChild(label);
+
+      const hint = document.createElement('span');
+      hint.className = 'q-hint';
+      hint.textContent = q.hint || '';
+      box.appendChild(hint);
+
+      if (q.type === 'choice' || q.type === 'multi') {
+        const grp = document.createElement('div');
+        grp.className = 'opts';
+        grp.dataset.qid = q.id;
+        q.options.forEach(opt => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt';
+          b.dataset.val = opt;
+          b.textContent = opt;
+          b.addEventListener('click', () => toggleOpt(q, opt));
+          grp.appendChild(b);
+        });
+        box.appendChild(grp);
+      } else if (q.type === 'swipe') {
+        const sw = document.createElement('div');
+        sw.className = 'swipe';
+        sw.dataset.qid = q.id;
+        box.appendChild(sw);
+      } else if (q.type === 'rank') {
+        const rank = document.createElement('div');
+        rank.className = 'rank';
+        rank.dataset.qid = q.id;
+        q.options.forEach(opt => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'rank-opt';
+          b.dataset.val = opt;
+          b.textContent = opt;
+          b.addEventListener('click', () => toggleRank(q, opt));
+          rank.appendChild(b);
+        });
+        box.appendChild(rank);
+      } else {
+        const field = q.type === 'text'
+          ? document.createElement('input')
+          : document.createElement('textarea');
+        if (q.type === 'text') field.type = 'text';
+        field.id = 'f-' + q.id;
+        field.name = q.id;
+        field.autocomplete = 'off';
+        box.appendChild(field);
+      }
+
+      const err = document.createElement('div');
+      err.className = 'q-error';
+      err.textContent = '這題要填。';
+      box.appendChild(err);
+
+      el.appendChild(box);
+    });
+
+    const nav = document.createElement('div');
+    nav.className = 'nav';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'btn btn-ghost';
+    back.textContent = '← 上一步';
+    back.addEventListener('click', () => goTo(step - 1));
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'btn btn-primary';
+    next.textContent = si === TOTAL_STEPS - 1 ? '完成，產生內容 →' : '下一步 →';
+    next.addEventListener('click', () => { if (validateStep(si)) goTo(step + 1); });
+    nav.appendChild(back);
+    nav.appendChild(next);
+    el.appendChild(nav);
+
+    sectionsRoot.appendChild(el);
+  });
+}
+
+/* =========================================================================
+   輸入處理：自動長高 + debounce 存草稿
+   ========================================================================= */
+let saveTimer = null;
+
+function autoGrow(el) {
+  if (!el || el.tagName !== 'TEXTAREA') return;
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+function onInput(e) {
+  const el = e.target;
+  if (!el.name || !(el.tagName === 'TEXTAREA' || el.type === 'text')) return;
+  answers[el.name] = el.value;
+  autoGrow(el);
+  el.closest('.q')?.classList.remove('invalid');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveDraft, 300);
+}
+
+function swipeData(q) {
+  try {
+    const d = JSON.parse(String(answers[q.id] || ''));
+    if (d && Array.isArray(d.yes) && Array.isArray(d.no)) return d;
+  } catch (_) {}
+  return { yes: [], no: [] };
+}
+
+function commitSwipe(q, dir) {
+  const box = document.querySelector('.swipe[data-qid="' + q.id + '"]');
+  const d = swipeData(q);
+  const seen = new Set([...d.yes, ...d.no]);
+  const current = q.options.find(o => !seen.has(o));
+  if (!current || !box) return;
+  const top = box.querySelector('.swipe-card.top');
+  if (top) {
+    const sign = dir === 'yes' ? 1 : -1;
+    top.style.transition = 'transform .3s ease, opacity .3s ease';
+    top.style.transform = 'translateX(' + (sign * 130) + '%) rotate(' + (sign * 14) + 'deg)';
+    top.style.opacity = '0';
+  }
+  d[dir].push(current);
+  answers[q.id] = JSON.stringify(d);
+  saveDraft();
+  setTimeout(() => renderSwipe(q), 220);
+}
+
+function attachDrag(card, q) {
+  let startX = 0, dx = 0, dragging = false;
+  card.addEventListener('pointerdown', e => {
+    dragging = true; startX = e.clientX; dx = 0;
+    card.style.transition = 'none';
+    if (card.setPointerCapture) { try { card.setPointerCapture(e.pointerId); } catch (_) {} }
+  });
+  card.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    dx = e.clientX - startX;
+    card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 18) + 'deg)';
+    card.style.opacity = String(Math.max(.5, 1 - Math.abs(dx) / 400));
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (dx > 70) commitSwipe(q, 'yes');
+    else if (dx < -70) commitSwipe(q, 'no');
+    else {
+      card.style.transition = 'transform .3s cubic-bezier(.22, 1, .36, 1), opacity .3s';
+      card.style.transform = '';
+      card.style.opacity = '';
+    }
+  };
+  card.addEventListener('pointerup', end);
+  card.addEventListener('pointercancel', end);
+}
+
+function renderSwipe(q) {
+  const box = document.querySelector('.swipe[data-qid="' + q.id + '"]');
+  if (!box) return;
+  const d = swipeData(q);
+  const seen = new Set([...d.yes, ...d.no]);
+  const remaining = q.options.filter(o => !seen.has(o));
+  box.innerHTML = '';
+
+  if (!remaining.length) {
+    const p = document.createElement('p');
+    p.className = 'swipe-summary';
+    p.textContent = d.yes.length
+      ? (q.yesLabel || '有中') + '：' + d.yes.join('、')
+      : '一個都沒中，那你們狀況比我想的好。';
+    const re = document.createElement('button');
+    re.type = 'button';
+    re.className = 'btn btn-ghost';
+    re.textContent = '重滑一次';
+    re.addEventListener('click', () => { answers[q.id] = ''; saveDraft(); renderSwipe(q); });
+    box.appendChild(p);
+    box.appendChild(re);
+    return;
+  }
+
+  const stage = document.createElement('div');
+  stage.className = 'swipe-stage';
+  if (remaining[1]) {
+    const back = document.createElement('div');
+    back.className = 'swipe-card back';
+    back.textContent = remaining[1];
+    stage.appendChild(back);
+  }
+  const top = document.createElement('div');
+  top.className = 'swipe-card top';
+  top.textContent = remaining[0];
+  attachDrag(top, q);
+  stage.appendChild(top);
+  box.appendChild(stage);
+
+  const count = document.createElement('div');
+  count.className = 'swipe-count';
+  count.textContent = (seen.size + 1) + ' / ' + q.options.length;
+  box.appendChild(count);
+
+  const btns = document.createElement('div');
+  btns.className = 'swipe-btns';
+  const no = document.createElement('button');
+  no.type = 'button'; no.className = 'btn btn-ghost';
+  no.textContent = '✕ ' + (q.noLabel || '沒有');
+  no.addEventListener('click', () => commitSwipe(q, 'no'));
+  const yes = document.createElement('button');
+  yes.type = 'button'; yes.className = 'btn btn-primary';
+  yes.textContent = '✓ ' + (q.yesLabel || '有中');
+  yes.addEventListener('click', () => commitSwipe(q, 'yes'));
+  btns.appendChild(no);
+  btns.appendChild(yes);
+  box.appendChild(btns);
+}
+
+function optValues(q) {
+  // 存 JSON 而不是用分隔符串接——選項文字本身可能含頓號
+  try {
+    const d = JSON.parse(String(answers[q.id] || ''));
+    if (Array.isArray(d)) return d.filter(x => q.options.includes(x));
+  } catch (_) {}
+  return [];
+}
+
+function toggleOpt(q, opt) {
+  let picked = optValues(q);
+  if (q.type === 'choice') {
+    picked = picked.includes(opt) ? [] : [opt];
+  } else {
+    picked = picked.includes(opt) ? picked.filter(o => o !== opt) : [...picked, opt];
+  }
+  answers[q.id] = picked.length ? JSON.stringify(picked) : '';
+  document.querySelector('.q[data-qid="' + q.id + '"]')?.classList.remove('invalid');
+  renderOpts(q);
+  saveDraft();
+}
+
+function renderOpts(q) {
+  const picked = new Set(optValues(q));
+  document.querySelectorAll('.opts[data-qid="' + q.id + '"] .opt').forEach(b => {
+    b.classList.toggle('picked', picked.has(b.dataset.val));
+  });
+}
+
+function rankOrder(q) {
+  const v = String(answers[q.id] || '');
+  return v ? v.split(' → ').filter(x => q.options.includes(x)) : [];
+}
+
+function toggleRank(q, opt) {
+  let order = rankOrder(q);
+  order = order.includes(opt) ? order.filter(o => o !== opt) : [...order, opt];
+  answers[q.id] = order.join(' → ');
+  renderRank(q);
+  saveDraft();
+}
+
+function renderRank(q) {
+  const order = rankOrder(q);
+  document.querySelectorAll('.rank[data-qid="' + q.id + '"] .rank-opt').forEach(b => {
+    const i = order.indexOf(b.dataset.val);
+    b.classList.toggle('picked', i >= 0);
+    b.dataset.rank = i >= 0 ? String(i + 1) : '';
+  });
+}
+
+function saveDraft() {
+  try {
+    // 全空就把 key 刪掉，不要留空殼——否則「清除」後 goTo() 會把它寫回來
+    const hasContent = Object.values(answers).some(v => String(v || '').trim());
+    if (!hasContent) { localStorage.removeItem(STORAGE_KEY); return; }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers, step }));
+  } catch (_) { /* 無痕模式等情況：存不了就算了，不擋填寫 */ }
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || typeof d.answers !== 'object' || d.answers === null) return null;
+    const hasContent = Object.values(d.answers).some(v => String(v || '').trim());
+    return hasContent ? d : null;
+  } catch (_) { return null; }
+}
+
+function clearDraft() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+}
+
+function fillFields() {
+  ALL_QUESTIONS.forEach(q => {
+    if (q.type === 'choice' || q.type === 'multi') { renderOpts(q); return; }
+    if (q.type === 'rank') { renderRank(q); return; }
+    if (q.type === 'swipe') { renderSwipe(q); return; }
+    const el = $('f-' + q.id);
+    if (!el) return;
+    el.value = answers[q.id] || '';
+    autoGrow(el);
+  });
+}
+
+/* =========================================================================
+   導覽
+   ========================================================================= */
+function validateStep(si) {
+  let firstBad = null;
+  SECTIONS[si].questions.forEach(q => {
+    if (!q.required) return;
+    const val = String(answers[q.id] || '').trim();
+    const box = document.querySelector('.q[data-qid="' + q.id + '"]');
+    if (!val) {
+      box?.classList.add('invalid');
+      if (!firstBad) firstBad = q.id;
+    } else {
+      box?.classList.remove('invalid');
+    }
+  });
+  if (firstBad) { $('f-' + firstBad)?.focus(); return false; }
+  return true;
+}
+
+function stagger(scr) {
+  // 給進場動畫的 delay 編號：hero 內的元素攤平各自算一項
+  if (!scr) return;
+  const items = [];
+  [...scr.children].forEach(c => {
+    if (c.classList.contains('hero')) items.push(...c.children);
+    else items.push(c);
+  });
+  items.forEach((el, i) => el.style.setProperty('--i', i));
+}
+
+function goTo(n) {
+  step = Math.max(-1, Math.min(TOTAL_STEPS, n));
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  if (step === -1) {
+    $('screen-intro').classList.add('active');
+  } else if (step === TOTAL_STEPS) {
+    renderOutput();
+    $('screen-done').classList.add('active');
+  } else {
+    $('screen-' + step).classList.add('active');
+    // 進到這一段時才量 textarea 高度——隱藏中的元素 scrollHeight 量不準
+    SECTIONS[step].questions.forEach(q => autoGrow($('f-' + q.id)));
+  }
+
+  const showBar = step >= 0 && step < TOTAL_STEPS;
+  $('progressShell').hidden = !showBar;
+  if (showBar) {
+    $('progressFill').style.width = ((step + 1) / TOTAL_STEPS * 100) + '%';
+    $('progressLabel').textContent =
+      SECTIONS[step].title + '　·　第 ' + (step + 1) + ' / ' + TOTAL_STEPS + ' 段';
+  }
+
+  stagger(document.querySelector('.screen.active'));
+  window.scrollTo(0, 0);
+  saveDraft();
+}
+
+/* =========================================================================
+   產生輸出
+   ========================================================================= */
+function displayValue(q) {
+  const raw = String(answers[q.id] || '').trim();
+  if ((q.type === 'choice' || q.type === 'multi') && raw) {
+    return optValues(q).join('、');
+  }
+  if (q.type === 'swipe' && raw) {
+    const d = swipeData(q);
+    const parts = [];
+    if (d.yes.length) parts.push((q.yesLabel || '有中') + '：' + d.yes.join('、'));
+    if (d.no.length) parts.push((q.noLabel || '沒有') + '：' + d.no.join('、'));
+    return parts.join('\n');
+  }
+  return raw;
+}
+
+function buildMarkdown() {
+  const who = String(answers.name || '').trim() || '（未填名字）';
+  const now = new Date();
+  const stamp = now.getFullYear() + '-' +
+    String(now.getMonth() + 1).padStart(2, '0') + '-' +
+    String(now.getDate()).padStart(2, '0');
+
+  const lines = [];
+  lines.push('# 需求分診表：' + who);
+  lines.push('填寫日期：' + stamp);
+  lines.push('');
+
+  SECTIONS.forEach((sec, si) => {
+    const filled = sec.questions.filter(q => displayValue(q));
+    if (!filled.length) return;
+    lines.push('## ' + (si + 1) + '. ' + sec.title);
+    lines.push('');
+    filled.forEach(q => {
+      lines.push('**Q：' + q.label + '**');
+      lines.push(displayValue(q));
+      lines.push('');
+    });
+  });
+
+  const skipped = ALL_QUESTIONS.filter(q => !displayValue(q)).length;
+  if (skipped) {
+    lines.push('---');
+    lines.push('（跳過了 ' + skipped + ' 題）');
+  }
+
+  return lines.join('\n').trim() + '\n';
+}
+
+function renderOutput() {
+  const md = buildMarkdown();
+  $('preview').textContent = md;
+
+  const who = String(answers.name || '').trim() || '朋友';
+  const subject = '需求分診表 — ' + who;
+  $('btnMail').href = 'mailto:' + RECIPIENT_EMAIL +
+    '?subject=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent(md);
+}
+
+/* =========================================================================
+   三個出口：複製 / 下載 / mailto
+   ========================================================================= */
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function legacyCopy(text) {
+  // iOS Safari 在 file:// 或非 https 下會擋 clipboard API，退回這條路
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '0';
+  ta.style.left = '0';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+async function copyAll() {
+  const md = buildMarkdown();
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(md);
+      toast('已複製，貼給 ' + RECIPIENT_NAME + ' 就完成了 ✓');
+      return;
+    } catch (_) { /* 掉到下面的備援 */ }
+  }
+  if (legacyCopy(md)) {
+    toast('已複製，貼給 ' + RECIPIENT_NAME + ' 就完成了 ✓');
+  } else {
+    toast('複製失敗，請改用下載，或長按下方內容手動選取');
+  }
+}
+
+function downloadTxt() {
+  const md = buildMarkdown();
+  const who = String(answers.name || '').trim().replace(/[\\/:*?"<>|\s]+/g, '-') || 'friend';
+  const blob = new Blob([md], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'diagnosis-' + who + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('已下載，把這個檔傳給 ' + RECIPIENT_NAME + ' 就好');
+}
+
+/* =========================================================================
+   啟動
+   ========================================================================= */
+buildSections();
+ALL_QUESTIONS.forEach(q => {
+  if (q.type === 'swipe') renderSwipe(q);
+  if (q.type === 'choice' || q.type === 'multi') renderOpts(q);
+});
+stagger($('screen-intro'));
+document.addEventListener('input', onInput);
+
+const draft = loadDraft();
+if (draft) {
+  $('resumeBox').hidden = false;
+  $('btnStart').textContent = '從頭開始填 →';
+}
+
+$('btnStart').addEventListener('click', () => {
+  if (loadDraft()) { answers = {}; clearDraft(); fillFields(); }
+  goTo(0);
+});
+
+$('btnResume').addEventListener('click', () => {
+  const d = loadDraft();
+  if (!d) { goTo(0); return; }
+  answers = d.answers;
+  fillFields();
+  const resumeAt = Number.isInteger(d.step) ? d.step : 0;
+  goTo(Math.max(0, Math.min(TOTAL_STEPS, resumeAt)));
+});
+
+$('btnRestart').addEventListener('click', () => {
+  if (!confirm('上次填的內容會全部刪掉，確定要重新開始嗎？')) return;
+  answers = {};
+  clearDraft();
+  fillFields();
+  $('resumeBox').hidden = true;
+  goTo(0);
+});
+
+$('btnCopy').addEventListener('click', copyAll);
+$('btnDownload').addEventListener('click', downloadTxt);
+$('btnBackEdit').addEventListener('click', () => goTo(TOTAL_STEPS - 1));
+
+$('btnClear').addEventListener('click', () => {
+  if (!confirm('會刪掉這台裝置上存的所有答案，而且救不回來。確定嗎？')) return;
+  answers = {};
+  clearDraft();
+  fillFields();
+  $('resumeBox').hidden = true;
+  goTo(-1);
+  toast('已清除');
+});
+</script>
+</body>
+</html>
